@@ -191,6 +191,17 @@ export const DETAIL_LIMIT = 3000;
 const ENTRIES: ChangelogEntry[] = [
   {
     date: '2026-12-12',
+    version: '2.2.2',
+    title: 'Extension 2.2.2: code blocks, and a name that says what it does',
+    body:
+      'Version 2.2.2 of the browser extension carries the fix for code blocks: a listing on a '
+      + 'Confluence page or in a GitHub README arrives as a fenced block instead of running text. '
+      + 'Its name becomes “TransformPipe — Web Page & HTML to Markdown”. The Chrome Web Store '
+      + 'still had 2.2.0, so this is also the first package there with all twenty conversions; '
+      + '2.2.0 had twelve. The store shows the new version once its review passes.',
+  },
+  {
+    date: '2026-12-12',
     title: 'Code from Confluence and GitHub stays a code block',
     body:
       'A listing written as `<pre>` with no `<code>` inside it was converted as running text: the '
