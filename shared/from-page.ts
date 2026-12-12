@@ -244,6 +244,19 @@ export function pageToMarkdown({
     ? null
     : new Readability(parsed.cloneNode(true) as Document, {
         charThreshold: 200,
+        /*
+         * Readability strips every class it was not told to keep, and `language-java` on a
+         * `<code>` is the one class that is content: without it every listing on every page came
+         * out fenced and unlabelled. It takes names, not a pattern, so the names are read off the
+         * page.
+         */
+        classesToPreserve: [
+          ...new Set(
+            [...parsed.querySelectorAll('[class*="language-"]')].flatMap((element) =>
+              [...element.classList].filter((name) => name.startsWith('language-'))
+            )
+          ),
+        ],
       }).parse();
 
   /*

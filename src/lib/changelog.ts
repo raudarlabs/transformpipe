@@ -190,6 +190,18 @@ export const DETAIL_LIMIT = 3000;
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    date: '2026-12-12',
+    title: 'Code from Confluence and GitHub stays a code block',
+    body:
+      'A listing written as `<pre>` with no `<code>` inside it was converted as running text: the '
+      + 'indentation went, and `Producer<K,V>` was read as a tag. That is how Confluence writes a '
+      + 'code macro and how GitHub shows the code in a README, so a page from either lost every '
+      + 'listing it had. They are fenced blocks now, with the language where the page names it. '
+      + 'This is live in HTML → Markdown, in the Confluence export conversion and for an assistant. '
+      + 'The browser extension gets it with its next version, and that version also reads '
+      + 'Confluence’s own code block, which used to arrive as one line with its line numbers inside.',
+  },
+  {
     date: '2026-12-10',
     title: 'A smaller blog: fourteen articles, in English',
     body:

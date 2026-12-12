@@ -12,7 +12,83 @@ import { NodeHtmlMarkdown } from 'node-html-markdown';
  * loses its ticks on the way through has lost the thing somebody was tracking.
  */
 
+/** As much of a parsed node as is read here; the library's own parser supplies the rest. */
+interface ParsedNode {
+  nodeType: number;
+  tagName?: string;
+  text: string;
+  childNodes: ParsedNode[];
+  getAttribute?(name: string): string | null | undefined;
+}
+
+const tagOf = (node: ParsedNode) => (node.tagName ?? '').toUpperCase();
+
+/** What a preformatted block shows: its text as written, and a `<br>` as the line break it is. */
+function shownText(node: ParsedNode): string {
+  if (node.nodeType === 3) return node.text;
+  if (tagOf(node) === 'BR') return '\n';
+
+  return node.childNodes.map(shownText).join('');
+}
+
+/**
+ * The language a block names, in the two ways met so far: `class="language-java"`, on the block or
+ * on the `<code>` inside it, and the `brush: java` of a Confluence code macro.
+ */
+function languageOf(node: ParsedNode): string {
+  const named = /(?:^|\s)language-(\S+)/.exec(node.getAttribute?.('class') ?? '')?.[1];
+
+  if (named) return named;
+
+  const brush = /\bbrush:\s*([\w#+-]+)/.exec(
+    node.getAttribute?.('data-syntaxhighlighter-params') ?? ''
+  )?.[1];
+
+  if (brush) return brush;
+
+  const inner = node.childNodes.find((child) => tagOf(child) === 'CODE');
+
+  return inner ? languageOf(inner) : '';
+}
+
 const translators = {
+  /*
+   * A `<pre>` is a code block whether or not there is a `<code>` in it.
+   *
+   * The library fences one shape only: a `<pre>` whose single child is a `<code>`. Anything else
+   * was printed as running text, so the indentation went, `Producer<K,V>` arrived as a tag, and
+   * every `*` in a comment became emphasis. That is not a rare shape. It is what a Confluence code
+   * macro writes (`<pre class="syntaxhighlighter-pre">`, in a page and in an export alike), what a
+   * highlighter that wraps tokens in spans leaves behind, and what a formatter makes of
+   * `<pre><code>` when it puts a line break either side of the `<code>`. A public Confluence page
+   * with 26 code macros came back with no fenced block at all.
+   *
+   * So every other shape is read here: the text as the block shows it, between fences one longer
+   * than any run of backticks inside it.
+   */
+  pre: ({ node }: { node: ParsedNode }) => {
+    if (node.childNodes.length === 1 && tagOf(node.childNodes[0]) === 'CODE') {
+      return { noEscape: true, preserveWhitespace: true };
+    }
+
+    const text = shownText(node)
+      .replace(/\r\n?/g, '\n')
+      .replace(/^\n+/, '')
+      .replace(/\s+$/, '');
+
+    if (!text) return { ignore: true };
+
+    const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+    const fence = '`'.repeat(longest + 1);
+
+    return {
+      content: `${fence}${languageOf(node)}\n${text}\n${fence}`,
+      recurse: false,
+      noEscape: true,
+      surroundingNewlines: 2,
+    };
+  },
+
   /*
    * `- [x] ` and `- [ ] `. The checkbox is rendered as the marker's text rather than as content of
    * the item, so the list item's own translator puts the dash in front of it and the two meet.

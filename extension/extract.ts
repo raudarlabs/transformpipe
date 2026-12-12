@@ -203,6 +203,45 @@ export function extract(): Extracted {
       }
 
       /*
+       * A listing that CSS made preformatted, with no `<pre>` anywhere.
+       *
+       * Atlassian's code block is a `<span>` holding a `<code>` that is `display: block` and
+       * `white-space: pre`, each line led by an empty span whose number is drawn by `::before`.
+       * Markup says inline code, so a converter collapses every line break in it, and the numbers,
+       * which the step below copies in as the text they are on screen, land in the middle of the
+       * statements: a Confluence page with 26 listings came back with 26 one-line spans reading
+       * `1public interface Producer<K,V> { 2 3 /** 4 * Needs to be…`.
+       *
+       * The screen is right and the markup is not, so the copy gets the listing in the shape every
+       * converter already understands, `<pre><code>`. Its text is `textContent`: under
+       * `white-space: pre` the line breaks in the markup are the ones on the screen, and a number
+       * drawn by `::before` is not text. `innerText` was tried first and doubled every line, because
+       * each line is also a block.
+       */
+      if (
+        element.localName === 'code' &&
+        element instanceof HTMLElement &&
+        style.whiteSpace.startsWith('pre') &&
+        !style.display.startsWith('inline') &&
+        !element.closest('pre')
+      ) {
+        const language =
+          /(?:^|\s)language-(\S+)/.exec(element.className)?.[1] ??
+          element.parentElement?.getAttribute('data-code-lang') ??
+          '';
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+
+        if (language) code.className = `language-${language}`;
+
+        code.textContent = element.textContent;
+        pre.append(code);
+        swaps.push({ mirror, with: [pre] });
+
+        return;
+      }
+
+      /*
        * `::before` and `::after` are text on the screen and nowhere in the markup — a "Warning:"
        * in front of a message, the numbering of a step. Kept only when the content is a plain
        * string with a letter or a digit in it, which is what separates a label from the private-use
