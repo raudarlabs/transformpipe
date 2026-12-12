@@ -4,6 +4,7 @@ import { clientAddress } from './address.js';
 import { sql } from './db.js';
 import { STATIC_PAGES } from '../src/lib/pages.js';
 import { parseTally, type ServerEvent, type Tally } from '../shared/usage.js';
+import { createTallyBuffer, type TallyRow } from './tally-buffer.js';
 
 /*
  * The first-party counter's server half: one table of daily totals, and the door into it.
@@ -94,13 +95,7 @@ export function tooFast(address: string, now = Date.now()): boolean {
  * Never throws: a count that could not be written is a count lost, and nothing a person is doing
  * should wait on it or fail because of it.
  */
-export async function addToTally(row: {
-  event: string;
-  key: string;
-  lang: string;
-  source: string;
-  campaign: string;
-}): Promise<void> {
+export async function addToTally(row: TallyRow): Promise<void> {
   try {
     await sql()`
       insert into m2h_usage_daily (day, event, key, lang, source, campaign, count)
@@ -114,6 +109,37 @@ export async function addToTally(row: {
   } catch {
     /* No table yet, no database, a timeout: the page does not care, and neither does this. */
   }
+
+  // The database is awake now, whatever it was a moment ago: the held page views go with it.
+  await flushTally();
+}
+
+/** Page views waiting for the database to be awake — see `server/tally-buffer.ts`. */
+const HELD = createTallyBuffer();
+
+/**
+ * Writes the held page views, each with the day it happened on. Called by whatever has just used
+ * the database (a counted server event, the hourly cron, the admin page) and by a view that finds
+ * the oldest one an hour old. Never throws, like the count it replaces.
+ */
+export async function flushTally(): Promise<number> {
+  const rows = HELD.drain();
+
+  await Promise.all(
+    rows.map((row) =>
+      sql()`
+        insert into m2h_usage_daily (day, event, key, lang, source, campaign, count)
+        values (
+          ${row.day}::date,
+          ${row.event}, ${row.key}, ${row.lang}, ${row.source}, ${row.campaign}, ${row.count}
+        )
+        on conflict (day, event, key, lang, source, campaign)
+        do update set count = m2h_usage_daily.count + excluded.count
+      `.catch(() => undefined)
+    )
+  ).catch(() => undefined);
+
+  return rows.length;
 }
 
 /**
@@ -136,7 +162,11 @@ export async function tallyRoute(c: Context) {
     });
 
     if (tally) {
-      await addToTally(tally);
+      HELD.add(tally);
+
+      if (HELD.due()) {
+        await flushTally();
+      }
     }
   } catch {
     /* Counting must never be the reason a request failed. */

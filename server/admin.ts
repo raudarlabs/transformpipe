@@ -6,6 +6,7 @@ import { looksLikeId, sql } from './db.js';
 import { QUOTA } from './limits.js';
 import { deleteSources } from './source.js';
 import { purgeExpired } from './trash.js';
+import { flushTally } from './usage.js';
 import { brevoEnabled, forgetContact, syncToBrevo } from './brevo.js';
 import { OAUTH_STEPS } from '../shared/usage.js';
 
@@ -443,6 +444,9 @@ interface KeyRow {
 }
 
 async function loadCounters(days: number) {
+  // Page views this process is still holding: written first, so the owner reads today's as they are.
+  await flushTally();
+
   const [funnel, sources, ratings, named, searchSteps, searchLanding] = await Promise.all([
     rows<FunnelRow>(sql()`
       select source as client, key as step, sum(count)::int as n
@@ -1643,7 +1647,7 @@ admin.get('/api/cron/trash', async (c) => {
 });
 
 /*
- * The ten-minute run, from vercel.json's `crons`. Vercel sends `Authorization: Bearer $CRON_SECRET`;
+ * The hourly run, from vercel.json's `crons`. Vercel sends `Authorization: Bearer $CRON_SECRET`;
  * without the variable set nothing can call this, so it cannot be set off from outside.
  */
 admin.get('/api/cron/brevo', async (c) => {
@@ -1651,6 +1655,16 @@ admin.get('/api/cron/brevo', async (c) => {
 
   if (!secret || c.req.header('authorization') !== `Bearer ${secret}`) {
     return c.text('Unauthorized', 401);
+  }
+
+  /*
+   * The hour's page views go out with the hour's sync: this run wakes the database whatever
+   * happens, so they cost nothing here — see `server/tally-buffer.ts`.
+   */
+  const views = await flushTally();
+
+  if (views > 0) {
+    console.info(`tally: ${views} held counts written`);
   }
 
   if (!brevoEnabled()) {

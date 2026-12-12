@@ -22,6 +22,8 @@ export interface Caller {
   via: Via;
   /** OAuth callers carry what they were granted; the other two can do everything the owner can. */
   scope: string | null;
+  /** When an OAuth token stops working, epoch milliseconds. What a cache of callers must not outlive. */
+  expiresAt?: number | null;
 }
 
 /**
@@ -76,6 +78,7 @@ export async function resolveCaller(c: Context): Promise<Caller | null> {
           email: grant.email,
           via: 'oauth',
           scope: grant.scope,
+          expiresAt: grant.expiresAt,
         };
       }
     } catch {

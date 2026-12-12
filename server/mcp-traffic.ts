@@ -59,6 +59,27 @@ export function clientOf(userAgent: string | undefined | null): string {
  * often that reaches the database. Never written to Postgres: a metric that wakes the database is
  * the problem it was added to measure.
  */
-export function trafficLine(method: string, via: string, db: 'yes' | 'no', client: string): string {
-  return `mcp method=${method || '-'} via=${via} db=${db} client=${client}`;
+export function trafficLine(
+  method: string,
+  via: string,
+  db: 'yes' | 'no',
+  client: string,
+  cache: 'hit' | 'miss' | '-' = '-'
+): string {
+  return `mcp method=${method || '-'} via=${via} db=${db} cache=${cache} client=${client}`;
 }
+
+/**
+ * The messages whose answer is the same for every caller and reads nothing from an account: the
+ * handshake, the liveness check, the list of tools and the card templates. For these a token that
+ * was checked recently is enough — see `server/caller-cache.ts`. `tools/call` is not here and
+ * must never be.
+ */
+export const STATIC_METHODS: ReadonlySet<string> = new Set([
+  'initialize',
+  'ping',
+  'tools/list',
+  'resources/list',
+  'resources/templates/list',
+  'resources/read',
+]);

@@ -722,6 +722,8 @@ export interface TokenOwner {
   scope: string;
   resource: string | null;
   clientId: string;
+  /** Epoch milliseconds, or null for a token that does not expire. */
+  expiresAt: number | null;
 }
 
 /**
@@ -777,6 +779,7 @@ export async function ownerOfAccessToken(
     scope: row.scope,
     resource: row.resource,
     clientId: row.client_id,
+    expiresAt: row.expires_at ? new Date(row.expires_at).getTime() : null,
   };
 }
 
