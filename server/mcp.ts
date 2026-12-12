@@ -10,6 +10,7 @@ import { FAQ_ENTRIES } from '../src/lib/faq.js';
 import { MCP_TOOL_ALIASES, MCP_TOOL_NAMES, type McpToolName } from '../src/lib/mcp-facts.js';
 import { selfOrigin } from './auth.js';
 import { type Caller, cameFromUs, mayWrite, resolveCaller } from './caller.js';
+import { bearerOf, clientOf, isNotification, trafficLine } from './mcp-traffic.js';
 import { looksLikeId } from './db.js';
 import { countCall, QUOTA, RATE } from './limits.js';
 import { markdownToHtml } from './render.js';
@@ -3413,9 +3414,41 @@ mcp.post('/', async (c) => {
    * rather than before, and that is the trade: a picture in a listing is worth less than a
    * connector that knows it needs signing in to.
    */
+  const client = clientOf(c.req.header('user-agent'));
+  const bearer = bearerOf(c.req.header('authorization'));
+  const body = await c.req.json<Rpc>().catch(() => null);
+
+  /*
+   * A notification with a token gets its empty 202 before the token is looked up.
+   *
+   * It is answered with nothing and changes nothing, and checking the token cost a database call
+   * per handshake: on Neon's free plan that call is what kept the database from ever sleeping
+   * (see `server/mcp-traffic.ts`). A bad token loses nothing by it — the client's next message
+   * with an `id` meets the full check and its 401. Without a token it still gets the 401 below,
+   * which is how a client learns there is a sign-in at all.
+   */
+  if (bearer && isNotification(body)) {
+    for (const [key, value] of Object.entries(CORS)) {
+      c.header(key, value);
+    }
+
+    console.info(trafficLine(String(body?.method), 'unchecked', 'no', client));
+
+    return c.body(null, 202);
+  }
+
   const caller = await resolveCaller(c);
 
   if (!caller) {
+    console.info(
+      trafficLine(
+        typeof body?.method === 'string' ? body.method : '-',
+        'none',
+        bearer || c.req.header('cookie') ? 'yes' : 'no',
+        client
+      )
+    );
+
     return unauthorised(c, 'Sign in to TransformPipe');
   }
 
@@ -3435,13 +3468,13 @@ mcp.post('/', async (c) => {
     c.header(key, value);
   }
 
-  const body = await c.req.json<Rpc>().catch(() => null);
-
   if (!body || body.jsonrpc !== '2.0' || typeof body.method !== 'string') {
     return c.json(rpcError(body?.id ?? null, -32600, 'Not a JSON-RPC 2.0 request'), 400);
   }
 
   const { id, method } = body;
+
+  console.info(trafficLine(method, caller.via, 'yes', client));
   const params = body.params ?? {};
 
   /*
