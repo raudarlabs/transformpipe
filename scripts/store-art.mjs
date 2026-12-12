@@ -327,7 +327,7 @@ const SHOTS = [
     surface: 'popup.html',
     size: { width: 460, height: 660 },
     trim: true,
-    caption: 'The page you are on, as Markdown',
+    caption: 'Any web page to Markdown, in one click',
     blurb: 'One click. The article, without the navigation, the sidebar or the cookie notice.',
   },
   {
@@ -357,7 +357,7 @@ const SHOTS = [
     surface: 'viewer.html?doc=shot',
     size: { width: 1180, height: 780 },
     handoff: true,
-    caption: 'Fifteen formats, converted in your browser',
+    caption: 'Twenty conversions, all in your browser',
     blurb: 'Word, slides, spreadsheets, HTML, CSV, JSON and more. Nothing is uploaded.',
   },
   {

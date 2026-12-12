@@ -9,7 +9,7 @@ as a page with one link.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-14a8af.svg)](LICENSE)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Ftransformpipe.com&label=transformpipe.com&color=14a8af)](https://transformpipe.com)
-[![Conversions](https://img.shields.io/badge/conversions-15-14a8af.svg)](https://transformpipe.com/docs#converting)
+[![Conversions](https://img.shields.io/badge/conversions-20-14a8af.svg)](https://transformpipe.com/docs#converting)
 [![MCP connector](https://img.shields.io/badge/MCP-connector-14a8af.svg)](https://transformpipe.com/docs#assistant)
 [![Browser extension](https://img.shields.io/badge/extension-Chrome%20%C2%B7%20Firefox-14a8af.svg)](https://transformpipe.com/extension)
 
@@ -43,6 +43,29 @@ The conversion runs on your machine. Signed out, nothing is uploaded and nothing
 Drop several files and they become one document, in the order you picked them.
 
 ![Fifteen conversions, in your browser](brand/producthunt/05-fifteen-conversions.png)
+
+## HTML to Markdown
+
+Three ways, depending on where the HTML is:
+
+- **A saved `.html` file.** Drop it on
+  [transformpipe.com/html-to-markdown](https://transformpipe.com/html-to-markdown). It is converted
+  in the browser and nothing is uploaded.
+- **The web page in front of you.** The [browser extension](https://transformpipe.com/extension)
+  reads the rendered page, leaves the navigation and the cookie notice behind and makes every link
+  absolute. A selection converts on its own from the right-click menu.
+- **From an assistant.** `tp_convert_to_markdown` in the [MCP connector](#in-an-assistant) takes
+  HTML, CSV, TSV, JSON, plain text, rich text or an Evernote export.
+
+## Confluence to Markdown, and back
+
+- **A whole space.** Confluence's own *Export → HTML* zip, dropped on
+  [transformpipe.com/confluence-to-markdown](https://transformpipe.com/confluence-to-markdown), comes
+  back as one Markdown document: a table of contents, then every page in order.
+- **One page.** The browser extension converts the page you have open, with no administrator, no
+  export and no API token.
+- **The other way.** [Markdown → Confluence](https://transformpipe.com/markdown-to-confluence)
+  writes Confluence storage format, with code macros, panels and task lists.
 
 ## Markdown in, a finished page out
 

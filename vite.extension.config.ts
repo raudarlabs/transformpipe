@@ -78,29 +78,29 @@ function assets(OUT: string, firefox: boolean): Plugin {
        */
       const LISTING: Record<string, { name: string; description: string }> = {
         en: {
-          name: 'TransformPipe — page and file to Markdown',
+          name: 'TransformPipe — Web Page & HTML to Markdown',
           description:
-            'Convert the page you are on, or a file on your machine, to Markdown. In your browser, offline, no account needed.',
+            'Convert a web page, a selection or an HTML file to Markdown in one click. Word and Excel files too. In your browser, no account.',
         },
         de: {
-          name: 'TransformPipe — Seite und Datei zu Markdown',
+          name: 'TransformPipe — Webseite & HTML in Markdown',
           description:
-            'Wandeln Sie die geöffnete Seite oder eine Datei auf Ihrem Rechner in Markdown um. Im Browser, offline, ohne Konto.',
+            'Webseite, Auswahl oder HTML-Datei mit einem Klick in Markdown umwandeln. Auch Word- und Excel-Dateien. Im Browser, ohne Konto.',
         },
         fr: {
-          name: 'TransformPipe — page et fichier en Markdown',
+          name: 'TransformPipe — page web et HTML en Markdown',
           description:
-            'Convertissez la page où vous êtes, ou un fichier de votre machine, en Markdown. Dans votre navigateur, hors ligne, sans compte.',
+            'Convertissez une page web, une sélection ou un fichier HTML en Markdown en un clic. Word et Excel aussi. Sans compte.',
         },
         es: {
-          name: 'TransformPipe — página y archivo a Markdown',
+          name: 'TransformPipe — página web y HTML a Markdown',
           description:
-            'Convierte la página en la que estás, o un archivo de tu equipo, a Markdown. En tu navegador, sin conexión y sin cuenta.',
+            'Convierte una página web, una selección o un archivo HTML a Markdown con un clic. También Word y Excel. Sin cuenta.',
         },
         it: {
-          name: 'TransformPipe — pagina e file in Markdown',
+          name: 'TransformPipe — pagina web e HTML in Markdown',
           description:
-            'Converti la pagina su cui ti trovi, o un file del tuo computer, in Markdown. Nel browser, offline, senza account.',
+            'Converti una pagina web, una selezione o un file HTML in Markdown con un clic. Anche Word ed Excel. Senza account.',
         },
       };
 

@@ -12,7 +12,7 @@ which are localised with it.
 
 | Field | Value |
 | --- | --- |
-| Name | TransformPipe — page and file to Markdown |
+| Name | TransformPipe — Web Page & HTML to Markdown |
 | Category | Productivity → Workflow & Planning |
 | Language | English (interface: English, German, French, Spanish, Italian) |
 | Homepage | https://transformpipe.com/extension |
@@ -21,34 +21,44 @@ which are localised with it.
 
 ## Short description
 
-132 characters is the ceiling; this is 118.
+132 characters is the ceiling; this is 128. It is the manifest's `description`, so it changes with
+a new package and not in the dashboard.
 
-> Turn the page you are on, or a file on your machine, into clean Markdown. In your browser,
-> offline, no account needed.
+> Convert a web page, a selection or an HTML file to Markdown in one click. Word and Excel files
+> too. In your browser, no account.
 
 ## Detailed description
 
-> **The page you are looking at, as Markdown, in one click.**
+> **Any web page to Markdown, in one click.**
 >
-> Press the toolbar button and TransformPipe reads the rendered page, picks the article out of the
-> navigation and the cookie banners, makes every link and image address absolute, and hands you
-> Markdown. Copy it, download it as `.md`, or save the page as a self-contained `.html` file — its
-> own design, its pictures inside the file, no requests to anything.
+> Press the toolbar button and TransformPipe converts the page's HTML to Markdown. It reads the
+> rendered page, picks the article out of the navigation and the cookie banners, makes every link
+> and image address absolute, and keeps the headings, the links, the tables and the code blocks.
+> Copy the Markdown, download it as `.md`, or save the page as a self-contained `.html` file — its own
+> design, its pictures inside the file, no requests to anything.
 >
-> **A file on your machine, converted without uploading it.**
+> **Only part of the page? Select it.**
 >
-> Drop in a Word document and it comes back as Markdown. So does a slide deck, a spreadsheet, an
-> EPUB book, a LibreOffice file, an Evernote export, a page of saved HTML, or the zip that
-> Notion, Confluence and Obsidian produce when you export. Fifteen conversions in all, every one
-> of them running in your browser: nothing is uploaded, and none of it needs a network
-> connection.
+> Select a few paragraphs, right-click and choose *Convert selection to Markdown*. The same menu
+> converts the whole page.
 >
-> **Why it reads pages better than a copy and paste**
+> **An HTML file, a Word document or a spreadsheet, converted without uploading it.**
+>
+> Drop in a saved HTML page or a Word document and it comes back as Markdown. So does a slide
+> deck, a spreadsheet, an EPUB book, a LibreOffice file, an Evernote export, or the zip that
+> Notion, Confluence and Obsidian produce when you export. Twenty conversions in all, every one of
+> them running in your browser: nothing is uploaded, and none of it needs a network connection.
+>
+> **Pages only you can open**
 >
 > Documentation, articles, a wiki page, a ticket — anything that exists only rendered. It reads
 > what your browser already has on screen, so a page only you can see converts without anyone
 > handing over a password: Confluence, Jira and Notion convert without an administrator, an export
 > or an API token.
+>
+> **Where the Markdown goes next**
+>
+> Into a note, a README, a ticket, or a chat with ChatGPT or Claude.
 >
 > **Two ways to look at it**
 >
@@ -62,6 +72,25 @@ which are localised with it.
 >
 > Open source: https://github.com/raudarlabs/transformpipe
 
+### Why the name says "Web Page & HTML to Markdown"
+
+On 12 December 2026 the store's own search was read for six queries: *html to markdown*,
+*confluence to markdown*, *web page to markdown*, *word to markdown*, *notion to markdown*, *copy as
+markdown*. This extension was in the first ten of none of them, with seven users and no rating.
+
+For *html to markdown*, eight of the ten names in front carry the phrase itself, and five are
+nothing but the phrase. For *confluence to markdown*, nine of ten carry "Confluence". The old name,
+"page and file to Markdown", carried neither "HTML" nor "web page".
+
+"Confluence" is deliberately not in the name. The same day a public Confluence page
+(cwiki.apache.org, KIP-98) was run through `pageToMarkdown`: all six tables, the headings and the
+image came through, and none of its 26 code macros came out as a fenced block. `htmlToMarkdown`
+fenced `<pre><code>` and printed a bare `<pre>` as text, and in the live page the listing has no
+`<pre>` at all. Both were fixed the same day, and the extension's own path (`extract()` and then
+`pageToMarkdown`, in Chrome) now returns 26 of 26 listings fenced, each with its language. That
+fix is in no published version yet, and a Confluence Cloud page has not been run at all. The name
+may claim Confluence when a version with the fix is on the shelf and a Cloud page has been run.
+
 ### Why this paragraph is prose and not a list
 
 Google rejected version 1.0.0 on 18 September 2026 under **Spam and Placement in the Store**,
@@ -70,7 +99,7 @@ words it as excessive keywords, and it was — a comma-separated run of formats 
 box rather than for a person.
 
 It was also wrong. This extension has never converted a PDF and has never converted an EPUB; the
-fifteen conversions take `.md`, `.html`, `.txt`, `.csv`, `.tsv`, `.json`, `.docx`, `.xlsx`,
+twenty conversions take `.md`, `.html`, `.txt`, `.csv`, `.tsv`, `.json`, `.docx`, `.xlsx`,
 `.pptx`, `.epub`, `.odt`, `.rtf`, `.enex` and the `.zip` from Notion, Confluence or Obsidian. Two of the seven formats in that list did not exist
 here. Had a reviewer installed it and looked for the PDF option, the rejection would have been the
 worse kind.
@@ -239,11 +268,11 @@ something made to fill it.
 
 The screenshots' captions are part of the picture:
 
-1. **The page you are on, as Markdown** — the panel over a documentation page.
-2. **Read it beside the page** — the side panel, following a tab.
+1. **Any web page to Markdown, in one click** — the panel over a documentation page.
+2. **Or keep it open beside the page** — the side panel, following a tab.
 3. **Save the page as it looks, or as text** — the HTML menu open.
-4. **Ten formats, converted in your browser** — the viewer with a `.docx` open.
-5. **Share a link, or name the people** — the share dialog.
+4. **Twenty conversions, all in your browser** — the viewer with a `.docx` open.
+5. **Save it to your account, share a link** — the share dialog.
 
 Both tiles carry the same sentence as the front page. The marquee has the panel itself beside it,
 because it is the one asset with room for a picture — the store shows it only when it features an
