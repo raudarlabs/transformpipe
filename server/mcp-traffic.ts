@@ -58,28 +58,34 @@ export function clientOf(userAgent: string | undefined | null): string {
  * One line per request, read back from Vercel's logs to count what the endpoint is asked and how
  * often that reaches the database. Never written to Postgres: a metric that wakes the database is
  * the problem it was added to measure.
+ *
+ * `inst` names the process that answered. The cache of checked tokens lives in one process, so a
+ * `cache=miss` under a new `inst` is a process that started cold, and one under a known `inst` is
+ * an entry that ran out.
  */
 export function trafficLine(
   method: string,
   via: string,
   db: 'yes' | 'no',
   client: string,
-  cache: 'hit' | 'miss' | '-' = '-'
+  cache: 'hit' | 'miss' | '-' = '-',
+  inst = '-'
 ): string {
-  return `mcp method=${method || '-'} via=${via} db=${db} cache=${cache} client=${client}`;
+  return `mcp method=${method || '-'} via=${via} db=${db} cache=${cache} client=${client} inst=${inst || '-'}`;
 }
 
 /**
- * The messages whose answer is the same for every caller and reads nothing from an account: the
- * handshake, the liveness check, the list of tools and the card templates. For these a token that
- * was checked recently is enough — see `server/caller-cache.ts`. `tools/call` is not here and
- * must never be.
+ * Whether a message reads or changes an account, which only `tools/call` does.
+ *
+ * Every other message has one answer for everybody: the handshake, the liveness check, the list
+ * of tools, the card templates, and the refusal an unknown method gets. For those a token that
+ * was checked recently is enough (see `server/caller-cache.ts`).
+ *
+ * It names the one method that needs the database rather than listing the ones that do not,
+ * because clients send methods this server has never heard of. In December 2026 Claude asked
+ * `server/discover` with a valid token 171 times a day; it was on no list, so each one looked the
+ * token up in Postgres to be told there is no such method.
  */
-export const STATIC_METHODS: ReadonlySet<string> = new Set([
-  'initialize',
-  'ping',
-  'tools/list',
-  'resources/list',
-  'resources/templates/list',
-  'resources/read',
-]);
+export function readsAccount(method: string): boolean {
+  return method === 'tools/call';
+}

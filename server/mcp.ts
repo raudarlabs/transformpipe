@@ -11,7 +11,7 @@ import { MCP_TOOL_ALIASES, MCP_TOOL_NAMES, type McpToolName } from '../src/lib/m
 import { selfOrigin } from './auth.js';
 import { type Caller, cameFromUs, mayWrite, resolveCaller } from './caller.js';
 import { createCallerCache } from './caller-cache.js';
-import { bearerOf, clientOf, isNotification, STATIC_METHODS, trafficLine } from './mcp-traffic.js';
+import { bearerOf, clientOf, isNotification, readsAccount, trafficLine } from './mcp-traffic.js';
 import { looksLikeId } from './db.js';
 import { countCall, QUOTA, RATE } from './limits.js';
 import { markdownToHtml } from './render.js';
@@ -3399,8 +3399,11 @@ const VIEWS = [
 
 /* ---------------------------------------------------------------- the endpoint */
 
-/** Tokens that passed the full check lately, for static messages only. */
+/** Tokens that passed the full check lately, for the messages that touch no account. */
 const VERIFIED = createCallerCache<Caller>();
+
+/** This process, in the log: tells a cold start from a cache entry that ran out. */
+const INSTANCE = crypto.randomUUID().slice(0, 4);
 
 mcp.post('/', async (c) => {
   /*
@@ -3436,18 +3439,22 @@ mcp.post('/', async (c) => {
       c.header(key, value);
     }
 
-    console.info(trafficLine(String(body?.method), 'unchecked', 'no', client));
+    console.info(trafficLine(String(body?.method), 'unchecked', 'no', client, '-', INSTANCE));
 
     return c.body(null, 202);
   }
 
   /*
-   * A static message with a token checked within the hour is answered without the database; every
-   * other message, `tools/call` above all, is checked in full — see `server/caller-cache.ts`.
-   * A full check refreshes the entry or, when the token has stopped working, removes it.
+   * A message that touches no account, from a token checked within the day, is answered without
+   * the database. `tools/call` is checked in full every time, and so is anything malformed (see
+   * `readsAccount` and `server/caller-cache.ts`). A full check refreshes the entry or, when the
+   * token has stopped working, removes it.
    */
   const fixed =
-    Boolean(bearer) && body?.jsonrpc === '2.0' && STATIC_METHODS.has(String(body.method));
+    Boolean(bearer) &&
+    body?.jsonrpc === '2.0' &&
+    typeof body.method === 'string' &&
+    !readsAccount(body.method);
   let caller = fixed ? VERIFIED.get(bearer) : null;
   const cache = fixed ? (caller ? 'hit' : 'miss') : '-';
   const asked = !caller;
@@ -3471,7 +3478,8 @@ mcp.post('/', async (c) => {
         'none',
         bearer || c.req.header('cookie') ? 'yes' : 'no',
         client,
-        cache
+        cache,
+        INSTANCE
       )
     );
 
@@ -3500,7 +3508,7 @@ mcp.post('/', async (c) => {
 
   const { id, method } = body;
 
-  console.info(trafficLine(method, caller.via, asked ? 'yes' : 'no', client, cache));
+  console.info(trafficLine(method, caller.via, asked ? 'yes' : 'no', client, cache, INSTANCE));
   const params = body.params ?? {};
 
   /*

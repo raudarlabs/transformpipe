@@ -55,9 +55,14 @@ describe('clientOf', () => {
 
 describe('trafficLine', () => {
   it('is one greppable line', () => {
-    expect(trafficLine('tools/list', 'oauth', 'no', 'openai-mcp/1.0.0', 'hit')).toBe(
-      'mcp method=tools/list via=oauth db=no cache=hit client=openai-mcp/1.0.0'
+    expect(trafficLine('tools/list', 'oauth', 'no', 'openai-mcp/1.0.0', 'hit', 'a1b2')).toBe(
+      'mcp method=tools/list via=oauth db=no cache=hit client=openai-mcp/1.0.0 inst=a1b2'
     );
-    expect(trafficLine('', 'none', 'no', '-')).toBe('mcp method=- via=none db=no cache=- client=-');
+  });
+
+  it('puts a dash where there is nothing to say', () => {
+    expect(trafficLine('', 'none', 'no', '-')).toBe(
+      'mcp method=- via=none db=no cache=- client=- inst=-'
+    );
   });
 });

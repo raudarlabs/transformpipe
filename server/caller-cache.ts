@@ -1,19 +1,21 @@
 import { createHash } from 'node:crypto';
 
 /*
- * A short memory of tokens already checked, for the MCP messages that touch no account.
+ * A memory of tokens already checked, for the MCP messages that touch no account.
  *
  * A connector reconnecting sends `initialize`, a notification and `tools/list`: fixed answers,
  * the same for everybody, and each used to look its token up in Postgres first. One client doing
  * that every five minutes kept Neon awake around the clock (December 2026, 266 handshakes a day
- * against 60 real calls). A token that passed the full check within the hour is taken at its
- * word for those messages — and only those. `tools/call` asks the database every time, so
+ * against 60 real calls). A token that passed the full check within the day is taken at its
+ * word for those messages, and only those. `tools/call` asks the database every time, so
  * nothing that reads or changes an account is ever served from here.
  *
- * What a revoked token can still get within the hour is the list of tools and the server's name,
- * both printed in the documentation. A token is never kept past its own expiry, a refusal is
- * never kept at all (a token issued a second ago must work), and the key is the token's hash, so
- * a dump of this map is not a list of credentials.
+ * A day, not an hour, since 13 December 2026: with an hour, a connector that reconnects around
+ * the clock paid one lookup an hour for nothing, and a token lives thirty days. What a revoked
+ * token can still get within the day is the list of tools and the server's name, both printed in
+ * the documentation. A token is never kept past its own expiry, a refusal is never kept at all
+ * (a token issued a second ago must work), and the key is the token's hash, so a dump of this
+ * map is not a list of credentials.
  *
  * In memory, per process: Vercel keeps a warm function alive between requests, and when it does
  * not, the cost is one lookup, which is where this started.
@@ -37,7 +39,7 @@ export interface CallerCache<T> {
 const keyOf = (token: string) => createHash('sha256').update(token).digest('hex');
 
 export function createCallerCache<T>(options: CallerCacheOptions = {}): CallerCache<T> {
-  const ttlMs = options.ttlMs ?? 60 * 60_000;
+  const ttlMs = options.ttlMs ?? 24 * 60 * 60_000;
   const max = options.max ?? 1000;
   const entries = new Map<string, { value: T; until: number }>();
 
